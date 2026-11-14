@@ -410,7 +410,7 @@ html[data-theme="dark"] mark{background:rgba(245,165,36,.3)}
   scroll-behavior:auto;overscroll-behavior:contain;scrollbar-gutter:stable;
   overflow-anchor:none;will-change:scroll-position}
 .col{flex:0 0 var(--colw);min-width:var(--colw);background:var(--soft);border:1px solid var(--line);border-radius:var(--r)}
-.colh{display:flex;align-items:center;gap:8px;padding:9px 11px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:3;background:var(--soft);border-radius:var(--r) var(--r) 0 0}
+.colh{display:flex;align-items:center;gap:8px;padding:9px 11px;border-bottom:1px solid var(--line);position:sticky;top:-14px;z-index:3;background:var(--soft);border-radius:var(--r) var(--r) 0 0}
 .colh .nm{flex:1;min-width:0;font-size:.8rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lico{flex:0 0 auto;font-size:1.02em;line-height:1}
 .colh .ct{font-size:.7rem;color:var(--faint);background:var(--raise);padding:0 6px;border-radius:3px}
@@ -1361,6 +1361,41 @@ nav button{min-width:56px}
 .cxqt .fa{text-align:right;font-size:.8rem}
 .cobq .cxqt{cursor:text}
 @media(max-width:640px){.bi{grid-template-columns:1fr;gap:2px}.cxmc{min-height:50px;padding:4px}.cxmb{font-size:.54rem}}
+
+/* a calmer header: less height on tablets and phones, nothing crowded */
+.head h1{font-size:2.15rem}
+.head{margin-bottom:16px}
+@media(max-width:1180px){
+  .wrap{padding-top:14px}
+  .head{grid-template-columns:auto 1fr auto;gap:6px 18px;margin-bottom:10px}
+  .motto{grid-column:auto;grid-row:auto;margin-top:0}
+  .head h1{font-size:1.7rem}
+  .head .sub{font-size:.58rem;margin-top:3px;letter-spacing:.12em}
+  .mline{font-size:1.28rem;gap:0 10px}
+  .mfirst{margin-top:3px;font-size:.5rem;letter-spacing:.28em;gap:9px}
+  .mrule{width:24px}
+}
+@media(max-width:980px){
+  .head{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}
+  .motto{grid-column:1/-1;grid-row:2;margin-top:2px;padding:0}
+  .mline{font-size:1.16rem;line-height:1.25}
+}
+@media(max-width:760px){
+  .wrap{padding-top:10px}
+  .head{margin-bottom:8px;gap:2px 8px}
+  .head>div:first-child{min-width:0}
+  .head h1{font-size:1.3rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
+  .head .sub{font-size:.52rem;letter-spacing:.1em;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .head .hr{gap:6px}
+  .head .iconbtn{width:30px;height:30px}
+  .head .iconbtn svg{width:15px;height:15px}
+  .head .undo{padding:5px 8px}
+  #undoN{display:none}
+  .mline{font-size:.98rem;gap:1px 7px;line-height:1.3}
+  .msep{width:3px;height:3px}
+  .mfirst{font-size:.44rem;letter-spacing:.22em;gap:7px;margin-top:2px}
+  .mrule{width:16px}
+}
 </style>
 <style>
 body.auth-locked>:not(#authGate):not(script):not(style){display:none!important}
@@ -1600,7 +1635,7 @@ const rb=r=>{const m=rOf(r);return m?'<span class="rbadge r'+m.r+
 function setR(id,r){const t=S.tasks.find(x=>x.id===id);if(!t)return;
   mark('priority');t.r=(t.r===r?0:r);save();paint();hideMenu()}
 let KEY='dashboard-private-v1';
-const BUILD='2026-11-06 · b125';
+const BUILD='2026-11-14 · b126';
 const COARSE=(()=>{try{return window.matchMedia&&matchMedia('(pointer:coarse)').matches}catch(e){return false}})();
 const DRAGGABLE=COARSE?'false':'true';
 let S=null,UNDO=[],weekOff=0,showArch=false,calMonth=null,calView='month',tView='list',showDone=false,selH=null,tQ='',favOnly=false;
@@ -5212,7 +5247,7 @@ function delList(id){hideMenu();const l=S.lists.find(x=>x.id===id);if(!l)return;
    box before its name finishes it; the small tick after its name only says
    "worked on it today" and sends it to the top of tomorrow. Anything left
    open simply moves on to the next day, in order.                        */
-const WKMAX=35,ROLESLOT=10,MINIMAX=3;
+const WKMAX=35,ROLESLOT=10,MINIMAX=5;
 let WKOFF=0;                         /* 0 = this week, -1 last week, +1 next */
 function wkShift(d){WKOFF=d===0?0:WKOFF+d;paint()}
 const weekRange=off=>{const d=weekDays(off||0);return [d[0],d[6]]};
@@ -5318,7 +5353,7 @@ const finishedOn=ds=>dayTasks(ds).concat(ds<TODAY?dayTrail(ds):[])
   dayProjects(ds).filter(t=>dayDone(t,ds)).length;      /* a project's tick for the day counts too */
 /* What is still open today will be at the top of tomorrow \u2014 show it there
    now, worked-on first, exactly as the overnight carry will place it.   */
-const incoming=ds=>ds!==TOMORROW?[]:dayTasks(TODAY).filter(t=>!t.done).sort((a,b)=>
+const incoming=ds=>ds!==TOMORROW?[]:dayTasks(TODAY).filter(t=>!t.done&&t.nocarry!==TODAY).sort((a,b)=>
   ((a.wlog&&a.wlog[TODAY])?0:1)-((b.wlog&&b.wlog[TODAY])?0:1)||((a.dord||0)-(b.dord||0)));
 const roomOn=ds=>ds<TODAY
   ?dayTasks(ds).length+dayTrail(ds).length+dayProjects(ds).length<openSlots(ds)
@@ -5367,6 +5402,13 @@ function unlockSlot(ds){const n=unlockN(ds);if(n>=2)return;
    already worked on first, then the rest in their old order            */
 function rollDays(){
   const ws=weekDays(0)[0];S.tasks.forEach(t=>{if(t.wfrom&&t.wfrom<=ws)delete t.wfrom});
+  /* asked not to carry: it keeps its own day in the history, then goes back to the week box */
+  S.tasks.forEach(t=>{if(!t.nocarry)return;
+    if(t.wk&&t.day&&t.day<TODAY&&!t.done&&t.nocarry===t.day){
+      t.trail=(t.trail||[]).filter(x=>x.d!==t.day).concat([{d:t.day,o:t.dord||0}]).slice(-21);
+      if(t.due&&t.dsync){t.due=null;delete t.dsync;delete t.rfrom}
+      delete t.day;delete t.dord}
+    if(t.nocarry<TODAY||!t.day)delete t.nocarry});
   const late=S.tasks.filter(t=>t.wk&&t.day&&t.day<TODAY&&!t.done);
   if(!late.length)return 0;
   const w=t=>(t.wlog&&t.wlog[t.day])?0:1;
@@ -5511,7 +5553,7 @@ function putOn(id,ds){hideMenu();const t=S.tasks.find(x=>x.id===id);if(!t)return
   if(t.day===ds){toastMsg('Already on '+wdName(ds));return}
   if(assignDay(id,ds))toastMsg('\u201C'+t.title+'\u201D \u2192 '+(ds===TODAY?'today':'tomorrow'))}
 function toMini(id,ds){hideMenu();const t=S.tasks.find(x=>x.id===id);if(!t)return;
-  if(dayMini(ds).length>=MINIMAX){toastMsg('Three mini tasks a day \u2014 '+(ds===TODAY?'today':'tomorrow')+' is full');return}
+  if(dayMini(ds).length>=MINIMAX){toastMsg(MINIMAX+' mini tasks a day \u2014 '+(ds===TODAY?'today':'tomorrow')+' is full');return}
   mark('to mini');
   /* a mini task lives outside the week plan, so it frees its slot there */
   unWeek(t);
@@ -5535,10 +5577,12 @@ function weekMenu(ev,id){ev.stopPropagation();const t=S.tasks.find(x=>x.id===id)
     ['<span class="warn">Delete task</span>','delTask(\''+id+'\')']])}
 /* kind: 1 = a row that is not the task's own current day (carried or
    preview), so reordering does not apply. ds: the day the row sits on. */
-function prioMenu(ev,id,kind,ds){ev.stopPropagation();ds=ds||TODAY;const past=ds<TODAY;
+function prioMenu(ev,id,kind,ds){ev.stopPropagation();ds=ds||TODAY;const past=ds<TODAY,t=S.tasks.find(x=>x.id===id)||{};
   showMenu(ev,[
-    (past?['&#8617;&nbsp; Remove from this day onward','offFrom(\''+id+'\',\''+ds+'\')']
+    (kind===2?['&#8617;&nbsp; Not tomorrow \u2014 back to the week box','noCarry(\''+id+'\')']
+      :past?['&#8617;&nbsp; Remove from this day onward','offFrom(\''+id+'\',\''+ds+'\')']
          :['&#8617;&nbsp; Back to the week box','offFrom(\''+id+'\',\''+ds+'\')']),
+    ...(ds===TODAY&&t.nocarry===TODAY?[['&#8618;&nbsp; Carry to tomorrow again','noCarry(\''+id+'\')']]:[]),
     ['&#128197;&nbsp; Move to another day…','dayPickFor(\''+id+'\')'],
     ...(kind||past?[]:[null,['&#8593;&nbsp; Higher priority','dayMove(\''+id+'\',-1)'],
       ['&#8595;&nbsp; Lower priority','dayMove(\''+id+'\',1)']]),
@@ -5577,6 +5621,7 @@ function prioRow(t,ds,k){const w=!!(t.wlog&&t.wlog[ds]);
     '<div class="pmain">'+crumbHTML(t,'wkcrumb',true)+'<span class="pt" dir="auto">'+esc(t.title)+'</span></div>'+
     (t.done?'':'<button class="wtick'+(w?' on':'')+'" onclick="workedOn(\''+t.id+'\',\''+ds+'\')" '+
       'title="Worked on it today — not finished, goes to the top of tomorrow">'+(w?'&#10003;':'')+'</button>')+
+    (ds===TODAY&&t.nocarry===TODAY&&!t.done?'<span class="carry" title="Will not carry to tomorrow \u2014 back to the week box tonight">&#8676;</span>':'')+
     '<button class="mini dots" onclick="prioMenu(event,\''+t.id+'\',0,\''+ds+'\')" title="Options">&#8942;</button></div>'}
 /* a day that is over still shows what was on it, exactly as it stood */
 function trailRow(t,ds,k){const w=!!(t.wlog&&t.wlog[ds]),fin=t.done&&t.at===ds;
@@ -5602,7 +5647,12 @@ function incomingRow(t,k){
     '<div class="pmain">'+crumbHTML(t,'wkcrumb',true)+'<span class="pt" dir="auto">'+esc(t.title)+'</span></div>'+
     (t.wlog&&t.wlog[TODAY]?'<span class="wtick on" title="Worked on it today">&#10003;</span>':'')+
     '<span class="carry" title="Still open today \u2014 it will carry over here">&#8617;</span>'+
-    '<button class="mini dots" onclick="prioMenu(event,\''+t.id+'\',1,TODAY)" title="Options">&#8942;</button></div>'}
+    '<button class="mini dots" onclick="prioMenu(event,\''+t.id+'\',2,TODAY)" title="Options">&#8942;</button></div>'}
+/* from tomorrow's preview: stays on today, but will not carry over */
+function noCarry(id){hideMenu();const t=S.tasks.find(x=>x.id===id);if(!t)return;
+  mark('carry');if(t.nocarry===TODAY){delete t.nocarry;save();paint();toastMsg('\u201C'+t.title+'\u201D will carry to tomorrow again');return}
+  t.nocarry=TODAY;save();paint();
+  toastMsg('\u201C'+t.title+'\u201D stays today; if it is not finished, it goes back to the week box tonight')}
 function dayCol(ds){
   const past=ds<TODAY,ts=dayTasks(ds),tr=past?dayTrail(ds):[],pj=dayProjects(ds),inc=incoming(ds);
   const open=openSlots(ds),un=unlockN(ds),fin=finishedOn(ds);
