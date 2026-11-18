@@ -1396,6 +1396,12 @@ nav button{min-width:56px}
   .mfirst{font-size:.44rem;letter-spacing:.22em;gap:7px;margin-top:2px}
   .mrule{width:16px}
 }
+.codate.now{color:var(--brass);font-weight:600}
+.cxround{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;font-size:.66rem;color:var(--faint);margin:2px 0 6px}
+.cxround .cotrack{height:5px}
+.cxround .cotrack span{display:block;height:100%;background:var(--teal);border-radius:6px}
+.copq.fixed{opacity:.6;cursor:default}
+@media(max-width:640px){.cxround{grid-template-columns:1fr}.cxround .fa{text-align:right}}
 </style>
 <style>
 body.auth-locked>:not(#authGate):not(script):not(style){display:none!important}
@@ -1635,7 +1641,7 @@ const rb=r=>{const m=rOf(r);return m?'<span class="rbadge r'+m.r+
 function setR(id,r){const t=S.tasks.find(x=>x.id===id);if(!t)return;
   mark('priority');t.r=(t.r===r?0:r);save();paint();hideMenu()}
 let KEY='dashboard-private-v1';
-const BUILD='2026-11-14 · b126';
+const BUILD='2026-11-18 · b127';
 const COARSE=(()=>{try{return window.matchMedia&&matchMedia('(pointer:coarse)').matches}catch(e){return false}})();
 const DRAGGABLE=COARSE?'false':'true';
 let S=null,UNDO=[],weekOff=0,showArch=false,calMonth=null,calView='month',tView='list',showDone=false,selH=null,tQ='',favOnly=false;
@@ -4006,9 +4012,20 @@ function cxSuggest(ds){const d=cxGet(ds),c=cxDay(ds).c,seed=cxDoy(ds)+(d.shuf||0
     return k+':'+cand[(seed+(d.shuf||0))%cand.length]};
   const b=CX().bank;return [pick(CX_A,'a'),pick(CX_C,'c'),'q:'+b[(seed*5+3)%b.length].id]}
 function cxEve30(ds,pid){let i=cxDoy(ds)%30;if(pid==='a:'+i)i=(i+1)%30;return CX_A[i]}
-function cxSel(ds){const d=cxGet(ds);if(d.qsel)return d.qsel.filter(cxQ);
-  const ks=Object.keys(CX().days).filter(k=>k<ds&&CX().days[k].qsel).sort();
-  return ks.length?CX().days[ks[ks.length-1]].qsel.filter(cxQ):[]}
+/* Evening questions turn through the whole bank, three a night. A question
+   leaves the turn only once it is answered (ticked or written); what is left
+   open comes back the next night. When every question has been answered the
+   round starts again. Extra questions can still be added by hand.        */
+const CXNIGHT=3;
+function cxRound(ds){const ids=CX().bank.map(q=>q.id),all=new Set(ids);let done=new Set(),round=1;
+  Object.keys(CX().days).filter(k=>k<ds).sort().forEach(k=>{const q=CX().days[k].qdone||{};
+    Object.keys(q).forEach(id=>{if(q[id]&&all.has(id))done.add(id)});
+    if(ids.length&&ids.every(id=>done.has(id))){done=new Set();round++}});
+  return {done,round,total:ids.length}}
+function cxRot(ds){const R=cxRound(ds),ids=CX().bank.map(q=>q.id),open=ids.filter(id=>!R.done.has(id));
+  const pick=open.slice(0,CXNIGHT);for(const id of ids){if(pick.length>=Math.min(CXNIGHT,ids.length))break;if(!pick.includes(id))pick.push(id)}
+  return pick}
+function cxSel(ds){const d=cxGet(ds),rot=cxRot(ds),ex=(d.qx||[]).filter(id=>cxQ(id)&&!rot.includes(id));return rot.concat(ex)}
 /* ── edits ── */
 const cxD=()=>CXD||TODAY;
 function cxSet(f,v){const d=cxW(cxD());d[f]=v;d.at=Date.now();save()}
@@ -4029,25 +4046,25 @@ function cxToggle(k,p){const d=cxW(cxD()),f=k==='f'?'feel':'need',a=(d[f]||[]).s
 /* ── question bank ── */
 const cxQT=q=>q.en&&q.fa?'<span dir="ltr">'+esc(q.en)+'</span><span class="fa" dir="rtl">'+esc(q.fa)+'</span>':'<span dir="auto">'+esc(q.en||q.fa)+'</span>';
 function cxPick(){CXPQ='';modal.classList.add('cowide');veil.classList.add('on');drawCxPick()}
-function drawCxPick(){const sel=cxSel(cxD()),q=CXPQ.toLowerCase(),b=CX().bank;
+function drawCxPick(){const rot=cxRot(cxD()),sel=cxSel(cxD()),q=CXPQ.toLowerCase(),b=CX().bank;
   const groups=CX_CATS.map(([cat,cfa])=>{const qs=b.filter(x=>x.cat===cat&&(!q||(x.en+' '+x.fa).toLowerCase().includes(q)));
     return qs.length?'<div class="cogh"><span>'+cat+'</span><span class="fa">'+cfa+'</span></div>'+qs.map(x=>
-      '<button class="copq'+(sel.includes(x.id)?' on':'')+'" onclick="cxToggleQ(\''+x.id+'\')">'+
+      '<button class="copq'+(sel.includes(x.id)?' on':'')+(rot.includes(x.id)?' fixed':'')+'"'+(rot.includes(x.id)?' disabled title="Tonight’s turn"':'')+' onclick="cxToggleQ(\''+x.id+'\')">'+
       '<span class="copc">'+(sel.includes(x.id)?'&#10003;':'')+'</span><span class="cxqt">'+cxQT(x)+'</span></button>').join(''):''}).join('');
-  modal.innerHTML='<h3>Tonight’s questions · سؤال‌های امشب</h3>'+
-    '<p class="askmsg">Your set carries over to the next evenings until you change it. · <span dir="rtl">انتخاب‌ها برای شب‌های بعد هم می‌مانند.</span></p>'+
+  modal.innerHTML='<h3>Add questions for tonight \u00b7 افزودن سؤال برای امشب</h3>'+
+    '<p class="askmsg">Tonight’s three come by turn and are already in. Add any others you want for this evening. \u00b7 <span dir="rtl">سه سؤال نوبتی امشب از قبل هستند؛ هر سؤال دیگری که برای امشب می‌خواهی اضافه کن.</span></p>'+
     '<input class="coin" id="cxpSearch" placeholder="Search · جست‌وجو" value="'+esc(CXPQ)+'" oninput="CXPQ=this.value;drawCxPick();const s=document.getElementById(\'cxpSearch\');s.focus();s.setSelectionRange(s.value.length,s.value.length)">'+
     '<div class="copl">'+(groups||'<div class="empty">No question matches</div>')+'</div>'+
     '<div class="coadd"><input class="coin" id="cxpNew" dir="auto" placeholder="Add your own · سؤال خودت را اضافه کن" onkeydown="if(event.key===\'Enter\')cxAddQ(true)">'+
     '<button class="cobtn" onclick="cxAddQ(true)">Add</button></div>'+
-    '<div class="mact"><span class="cocount">'+sel.length+' chosen · انتخاب شده</span><button class="save" onclick="closeModal();paint()">Done</button></div>'}
-function cxToggleQ(id){const d=cxW(cxD()),s=cxSel(cxD()).slice(),i=s.indexOf(id);
-  if(i>=0)s.splice(i,1);else s.push(id);d.qsel=s;save();drawCxPick()}
+    '<div class="mact"><span class="cocount">'+(sel.length-rot.length)+' added \u00b7 اضافه شده</span><button class="save" onclick="closeModal();paint()">Done</button></div>'}
+function cxToggleQ(id){if(cxRot(cxD()).includes(id))return;const d=cxW(cxD()),s=(d.qx||[]).slice(),i=s.indexOf(id);
+  if(i>=0)s.splice(i,1);else s.push(id);d.qx=s;save();drawCxPick()}
 function cxAddQ(pick){const el=document.getElementById(pick?'cxpNew':'cxbNew'),t=(el&&el.value||'').trim();if(!t)return;
   mark('add question');const fa=/[؀-ۿ]/.test(t);
   const q={id:uid('q'),en:fa?'':t,fa:fa?t:'',cat:pick?'My own':((document.getElementById('cxbCat')||{}).value||'My own'),own:true};
   CX().bank.push(q);
-  if(pick){const d=cxW(cxD()),s=cxSel(cxD()).slice();s.push(q.id);d.qsel=s;save();drawCxPick();const n=document.getElementById('cxpNew');if(n)n.focus()}
+  if(pick){const d=cxW(cxD()),s=(d.qx||[]).slice();s.push(q.id);d.qx=s;save();drawCxPick();const n=document.getElementById('cxpNew');if(n)n.focus()}
   else{save();paint();const n=document.getElementById('cxbNew');if(n)n.focus()}}
 function cxFav(id){const q=cxQ(id);if(!q)return;mark('star');q.fav=!q.fav;save();paint()}
 function cxEditQ(id){const q=cxQ(id);if(!q)return;
@@ -4056,10 +4073,10 @@ function cxEditQ(id){const q=cxQ(id);if(!q)return;
 function cxDelQ(id){const q=cxQ(id);if(!q)return;
   askConfirm('Delete question','“'+esc(q.en||q.fa)+'” leaves the bank. Answers you wrote stay in your journal.',
     ()=>{mark('delete question');const b=CX().bank;b.splice(b.indexOf(q),1);save();paint()},'Delete',true)}
-function cxAns(id,v){const d=cxW(cxD());if(!d.qsel)d.qsel=cxSel(cxD()).slice();d.ans=d.ans||{};d.ans[id]=v;d.at=Date.now();
+function cxAns(id,v){const d=cxW(cxD());d.ans=d.ans||{};d.ans[id]=v;d.at=Date.now();
   d.qdone=d.qdone||{};if(v.trim()&&!d.qdone[id]){d.qdone[id]=true;save();paint();return}   /* writing counts as done */
   save()}
-function cxQDone(id){const d=cxW(cxD());if(!d.qsel)d.qsel=cxSel(cxD()).slice();mark('question done');d.qdone=d.qdone||{};d.qdone[id]=!d.qdone[id];save();paint()}
+function cxQDone(id){const d=cxW(cxD());mark('question done');d.qdone=d.qdone||{};d.qdone[id]=!d.qdone[id];save();paint()}
 function cxAnswers(id){return Object.keys(CX().days).sort().reverse().map(ds=>({ds,a:((CX().days[ds].ans||{})[id]||'').trim()})).filter(x=>x.a)}
 function cxHistory(id){const q=cxQ(id),a=cxAnswers(id);modal.classList.add('cowide');
   modal.innerHTML='<h3>Your answers · پاسخ‌های تو</h3><p class="coqh cxqt">'+(q?cxQT(q):'')+'</p>'+
@@ -4080,7 +4097,7 @@ function cxReport(){let o='# Coaching journal · ژورنال کوچینگ\n\n';
     o+='\nCompetency '+P.c+': '+C.en+' · '+C.fa+'\n'+P.s.filter(n=>(d.subs||{})[n]).map(n=>'- '+P.c+'.'+n+' '+C.s[n-1][0]).join('\n')+'\n'+
       (d.cr?'Rating '+d.cr+'/5\n':'')+(d.cint?'Intention: '+d.cint+'\n':'')+(d.cnote?'Lived: '+d.cnote+'\n':'');
     if(d.r30)o+='\n'+cxEve30(ds,d.pick)[2]+'\n'+d.r30+'\n';
-    (d.qsel||[]).forEach(id=>{const a=(d.ans||{})[id],q=cxQ(id);if(a&&q)o+='\n'+(q.en||q.fa)+'\n'+a+'\n'});o+='\n'});
+    Object.keys(d.ans||{}).forEach(id=>{const a=(d.ans||{})[id],q=cxQ(id);if(a&&a.trim()&&q)o+='\n'+(q.en||q.fa)+'\n'+a+'\n'});o+='\n'});
   dl('coaching-journal-'+TODAY+'.md',o,'text/markdown')}
 function cxClearMonth(){const ym=cxD().slice(0,7);
   askConfirm('Clear this month','Every note of '+ym+' will be removed. Undo can bring it back.',
@@ -4175,43 +4192,49 @@ function cxCompCard(ds,eve){const P=cxDay(ds),C=CX_COMP[P.c],d=cxGet(ds);
       bi(esc(C.s[n-1][0]),esc(C.s[n-1][1]))+'</div>').join('')+'</div></div>'}
 function cxPracCard(id,picked){const p=cxPrac(id);if(!p)return '';
   return '<button class="cxprac'+(picked?' on':'')+'" onclick="cxPickP(\''+id+'\')"><span class="cxtag">'+p.tag[0]+' \u00b7 <span class="fa">'+p.tag[1]+'</span></span>'+
-    bi(esc(p.en),esc(p.fa))+(picked?'<span class="cxok">&#10003; Today’s practice \u00b7 تمرین امروز</span>':'')+'</button>'}
-function cxCard(){const ds=cxD(),d=cxGet(ds),half=CXH||(new Date().getHours()<15?'am':'pm'),isT=ds===TODAY;
-  let h='<div class="cohead"><div><div class="codate">'+(isT?'Today \u00b7 امروز':'')+'</div>'+
+    bi(esc(p.en),esc(p.fa))+(picked?'<span class="cxok">&#10003; Chosen \u00b7 انتخاب شد</span>':'')+'</button>'}
+/* how far the viewed day is from today, in both languages */
+function cxRel(ds){const n=Math.round((new Date(ds+'T12:00:00')-new Date(TODAY+'T12:00:00'))/864e5);
+  return n===0?['Today','امروز']:n===-1?['Yesterday','دیروز']:n===1?['Tomorrow','فردا']:n<0?[(-n)+' days ago',(-n)+' روز پیش']:['In '+n+' days',n+' روز بعد']}
+function cxCard(){const ds=cxD(),d=cxGet(ds),half=CXH||(new Date().getHours()<15?'am':'pm'),isT=ds===TODAY,rel=cxRel(ds);
+  const DE=isT?'today':'that day',DF=isT?'امروز':'آن روز';
+  let h='<div class="cohead"><div><div class="codate'+(isT?' now':'')+'">'+rel[0]+' \u00b7 '+rel[1]+'</div>'+
       '<h2>'+cxLong(ds)+'</h2><div class="cxfad" dir="rtl">'+cxFaDate(ds)+'</div></div>'+
-    '<div class="conav"><button onclick="cxGo(cxAdd(cxD(),-1))">&#8249;</button><button onclick="cxGo(TODAY)">Today</button><button onclick="cxGo(cxAdd(cxD(),1))">&#8250;</button></div></div>'+
+    '<div class="conav"><button onclick="cxGo(cxAdd(cxD(),-1))">&#8249;</button>'+(isT?'':'<button onclick="cxGo(TODAY)">&#8634; Today \u00b7 امروز</button>')+'<button onclick="cxGo(cxAdd(cxD(),1))">&#8250;</button></div></div>'+
     '<div class="cohalf"><button class="'+(half==='am'?'on':'')+'" onclick="cxHalf(\'am\')">&#9728; Morning \u00b7 صبح'+(d.am?' <i>&#10003;</i>':'')+'</button>'+
       '<button class="'+(half==='pm'?'on':'')+'" onclick="cxHalf(\'pm\')">&#9790; Evening \u00b7 شب'+(d.pm?' <i>&#10003;</i>':'')+'</button></div>';
   if(half==='am'){const sug=cxSuggest(ds),picked=d.pick&&!sug.includes(d.pick)?[d.pick].concat(sug):sug;
-    h+='<div class="copart">'+cxH3('Check in','حال امروز')+
-        '<div class="corow"><span class="colab">Energy \u00b7 انرژی</span>'+cxDots('e1',d.e1||0)+'</div>'+cxIN('word',d.word,'One word for today \u00b7 یک کلمه برای امروز')+'</div>'+
+    h+='<div class="copart">'+cxH3('Check in',isT?'حال امروز':'حال آن روز')+
+        '<div class="corow"><span class="colab">Energy \u00b7 انرژی</span>'+cxDots('e1',d.e1||0)+'</div>'+cxIN('word',d.word,'One word for '+DE+' \u00b7 یک کلمه برای '+DF)+'</div>'+
       cxWheelBlock('f')+cxWheelBlock('n')+
-      '<div class="copart"><div class="cohrow">'+cxH3('Today’s coaching practice','تمرین کوچینگ امروز')+'<button class="cobtn" onclick="cxShuffle()">&#8635; Three others \u00b7 سه پیشنهاد دیگر</button></div>'+
+      '<div class="copart"><div class="cohrow">'+cxH3(isT?'Today’s coaching practice':'Coaching practice of that day','تمرین کوچینگ '+DF)+'<button class="cobtn" onclick="cxShuffle()">&#8635; Three others \u00b7 سه پیشنهاد دیگر</button></div>'+
         '<div class="cxpracs">'+picked.map(id=>cxPracCard(id,d.pick===id)).join('')+'</div>'+
         (d.pick?cxIN('plan',d.plan,'When and where will I do it? \u00b7 کی و کجا انجامش می‌دهم؟'):'')+'</div>'+
-      '<div class="copart">'+cxH3('Competency of the day','صلاحیت امروز')+cxCompCard(ds,false)+
-        cxIN('cint',d.cint,'How will I live it today, with myself and others? \u00b7 امروز چطور با خودم و دیگران زندگی‌اش می‌کنم؟')+'</div>'+
+      '<div class="copart">'+cxH3(isT?'Competency of the day':'Competency of that day','صلاحیت '+DF)+cxCompCard(ds,false)+
+        cxIN('cint',d.cint,'How will I live it '+DE+', with myself and others? \u00b7 '+DF+' چطور با خودم و دیگران زندگی‌اش می‌کنم؟')+'</div>'+
       '<button class="codone'+(d.am?' on':'')+'" onclick="cxTick(\'am\')">'+(d.am?'&#10003; Morning held \u00b7 صبح بسته شد':'&#9728; Close the morning \u00b7 بستن صبح')+'</button>'}
   else{const pr=cxPrac(d.pick),e30=cxEve30(ds,d.pick),sel=cxSel(ds);
-    h+=(d.word||(d.feel||[]).length?'<div class="coquote"><small>This morning \u00b7 امروز صبح</small><div>'+(d.word?'<b dir="auto">'+esc(d.word)+'</b> ':'')+
+    h+=(d.word||(d.feel||[]).length?'<div class="coquote"><small>'+(isT?'This morning \u00b7 امروز صبح':'That morning \u00b7 صبح آن روز')+'</small><div>'+(d.word?'<b dir="auto">'+esc(d.word)+'</b> ':'')+
         ((d.feel||[]).length?'<span class="cxmini">'+cxChips('f')+'</span>':'')+'</div></div>':'')+
       '<div class="copart">'+cxH3('The practice','تمرین')+
         (pr?bi(esc(pr.en),esc(pr.fa),'cxpr')+
           '<div class="corow" style="margin-top:8px"><button class="cotick'+(d.did?' on':'')+'" onclick="cxTick(\'did\')">'+chk(!!d.did)+'<span>I did it \u00b7 انجامش دادم</span></button>'+
           '<span class="colab'+(d.did?'':' off')+'">Quality \u00b7 کیفیت</span>'+cxDots('qs',d.qs||0)+'</div>'+
           bi('<b>'+esc(pr.een)+'</b>','<b>'+esc(pr.efa)+'</b>','cxq')+cxTA('pref',d.pref,'\u2026','sm')
-          :'<p class="cohint">No practice was picked this morning. \u00b7 <span dir="rtl">امروز صبح تمرینی انتخاب نشد.</span> <button class="cobtn" onclick="cxHalf(\'am\')">Pick one</button></p>')+'</div>'+
-      '<div class="copart">'+cxH3('The competency','صلاحیت')+'<p class="cohint">Tick what you practised today. \u00b7 <span dir="rtl">آنچه امروز تمرین کردی را تیک بزن.</span></p>'+cxCompCard(ds,true)+
+          :'<p class="cohint">No practice was picked '+(isT?'this':'that')+' morning. \u00b7 <span dir="rtl">'+(isT?'امروز صبح':'صبح آن روز')+' تمرینی انتخاب نشد.</span> <button class="cobtn" onclick="cxHalf(\'am\')">Pick one</button></p>')+'</div>'+
+      '<div class="copart">'+cxH3('The competency','صلاحیت')+'<p class="cohint">Tick what you practised '+DE+'. \u00b7 <span dir="rtl">آنچه '+DF+' تمرین کردی را تیک بزن.</span></p>'+cxCompCard(ds,true)+
         '<div class="corow" style="margin-top:10px"><span class="colab">How fully \u00b7 چقدر کامل</span>'+cxDots('cr',d.cr||0)+'</div>'+
-        cxTA('cnote',d.cnote,'Where did I live it today? \u00b7 امروز کجا زندگی‌اش کردم؟','sm')+'</div>'+
+        cxTA('cnote',d.cnote,'Where did I live it '+DE+'? \u00b7 '+DF+' کجا زندگی‌اش کردم؟','sm')+'</div>'+
       '<div class="copart">'+cxH3('Reflection','بازتاب')+bi('<b>'+esc(e30[2])+'</b>','<b>'+esc(e30[3])+'</b>','cxq')+cxTA('r30',d.r30,'Before sleep \u00b7 پیش از خواب','sm')+'</div>'+
-      '<div class="copart"><div class="cohrow">'+cxH3('My questions tonight','سؤال‌های امشب من')+'<button class="cobtn" onclick="cxPick()">'+(sel.length?'Change \u00b7 تغییر':'Choose \u00b7 انتخاب')+'</button></div>'+
+      '<div class="copart"><div class="cohrow">'+cxH3('My questions tonight','سؤال‌های امشب من')+'<button class="cobtn" onclick="cxPick()">&#43; Add \u00b7 افزودن</button></div>'+
+        (()=>{const R=cxRound(ds),n=R.done.size;return '<div class="cxround"><span>Round '+R.round+' \u00b7 '+n+' of '+R.total+' answered</span>'+
+          '<span class="cotrack"><span style="width:'+(R.total?n/R.total*100:0)+'%"></span></span><span class="fa" dir="rtl">دور '+R.round+' \u00b7 '+n+' از '+R.total+' پاسخ داده شد</span></div>'})()+
         (sel.length?sel.map(id=>{const q=cxQ(id);if(!q)return '';
           const dn=!!(d.qdone||{})[id];
           return '<div class="cxqrow'+(dn?' on':'')+'"><button class="hit" onclick="cxQDone(\''+id+'\')" title="Done \u00b7 انجام شد">'+chk(dn)+'</button>'+
             bi('<b>'+esc(q.en||'')+'</b>','<b>'+esc(q.fa||'')+'</b>','cxq')+'</div>'+
             '<textarea class="cota sm" dir="auto" data-ck="ans:'+id+'" placeholder="\u2026" oninput="cxAns(\''+id+'\',this.value)">'+esc((d.ans||{})[id]||'')+'</textarea>'}).join('')
-          :'<p class="cohint">Pick questions from your bank; they stay chosen for the next evenings. \u00b7 <span dir="rtl">از بانک سؤال‌ها انتخاب کن؛ برای شب‌های بعد هم می‌مانند.</span></p>')+'</div>'+
+          :'<p class="cohint">The bank is empty. \u00b7 <span dir="rtl">بانک سؤال خالی است.</span></p>')+'</div>'+
       '<button class="codone pm'+(d.pm?' on':'')+'" onclick="cxTick(\'pm\')">'+(d.pm?'&#10003; Day closed \u00b7 روز بسته شد':'&#9790; Close the day \u00b7 بستن روز')+'</button>'}
   return h}
 function cxMonth(){const ds=cxD(),ym=ds.slice(0,7),[y,m]=ym.split('-').map(Number),D=new Date(y,m,0).getDate(),plan=cxPlan(ym);
