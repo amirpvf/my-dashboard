@@ -1402,6 +1402,20 @@ nav button{min-width:56px}
 .cxround .cotrack span{display:block;height:100%;background:var(--teal);border-radius:6px}
 .copq.fixed{opacity:.6;cursor:default}
 @media(max-width:640px){.cxround{grid-template-columns:1fr}.cxround .fa{text-align:right}}
+
+.wpbtn{margin-left:6px;white-space:nowrap}
+.wprow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.wpseg{flex:0 0 auto}
+.wpup{cursor:pointer}
+.wpbox{position:relative;display:flex;justify-content:center;background:var(--soft);border-radius:12px;padding:12px;min-height:200px}
+.wpbox img{max-width:100%;max-height:58vh;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.25);display:block}
+.wpbox img[data-dev="ipad"]{border-radius:10px}
+.wpwait{position:absolute;inset:0;display:grid;place-items:center;color:var(--faint);font-size:1.4rem}
+.cxbulkrow{margin:2px 0 6px}
+.cxbulkrow label{cursor:pointer}
+@media(max-width:640px){.conav{flex-wrap:wrap}.wpbtn{margin-left:0}}
+.wpbtn2{display:block;width:100%;margin-top:18px;padding:10px;font-size:.84rem}
+.wpbtn2+.codone{margin-top:8px}
 </style>
 <style>
 body.auth-locked>:not(#authGate):not(script):not(style){display:none!important}
@@ -1603,15 +1617,15 @@ body.auth-locked>:not(#authGate):not(script):not(style){display:none!important}
 <div class="veil" id="veil"><div class="modal" id="modal"></div></div>
 
 <nav>
-  <button class="on" data-p="today" onclick="go('today')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Weekly</button>
   <button data-p="inbox" onclick="go('inbox')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 13l2.5-7h11L20 13v6H4z"/><path d="M4 13h4.5l1 2h5l1-2H20"/></svg>Inbox</button>
   <button data-p="tasks" onclick="go('tasks')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Roles</button>
+  <button class="on" data-p="today" onclick="go('today')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Weekly</button>
   <button data-p="habits" onclick="go('habits')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 6L9 17l-5-5"/></svg>Habits</button>
+  <button data-p="coaching" onclick="go('coaching')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4L7 17M17 7l1.4-1.4"/><circle cx="12" cy="12" r="3.6"/></svg>Coaching</button>
   <button data-p="matrix" onclick="go('matrix')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18M3 12h18"/></svg>Priorities</button>
   <button data-p="systems" onclick="go('systems')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="6" r="2.2"/><circle cx="19" cy="6" r="2.2"/><circle cx="12" cy="18" r="2.2"/><path d="M5 8.2v3.3h14V8.2M12 11.5v4.3"/></svg>Systems</button>
   <button data-p="calendar" onclick="go('calendar')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Calendar</button>
   <button data-p="focus" onclick="go('focus')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>Focus</button>
-  <button data-p="coaching" onclick="go('coaching')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4L7 17M17 7l1.4-1.4"/><circle cx="12" cy="12" r="3.6"/></svg>Coaching</button>
   <button data-p="stats" onclick="go('stats')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 19V10M12 19V5M19 19v-6"/></svg>Stats</button>
 </nav>
 
@@ -1641,7 +1655,7 @@ const rb=r=>{const m=rOf(r);return m?'<span class="rbadge r'+m.r+
 function setR(id,r){const t=S.tasks.find(x=>x.id===id);if(!t)return;
   mark('priority');t.r=(t.r===r?0:r);save();paint();hideMenu()}
 let KEY='dashboard-private-v1';
-const BUILD='2026-11-18 · b127';
+const BUILD='2026-12-04 · b129';
 const COARSE=(()=>{try{return window.matchMedia&&matchMedia('(pointer:coarse)').matches}catch(e){return false}})();
 const DRAGGABLE=COARSE?'false':'true';
 let S=null,UNDO=[],weekOff=0,showArch=false,calMonth=null,calView='month',tView='list',showDone=false,selH=null,tQ='',favOnly=false;
@@ -2212,7 +2226,7 @@ const isProj=t=>!!(t&&t.rep&&t.rep.days&&t.rep.days.length);
 const doneToday=t=>isProj(t)?dayDone(t,TODAY):!!t.done;
 /* A project has no deadline to miss: it simply comes back on its days. */
 const isLate=t=>!!(t&&t.due&&t.due<TODAY&&!t.done&&!isProj(t));
-const hideNow=t=>!showDone&&(projOnly?(!!t.done&&!(t.at&&t.at>=weekDays(0)[0])):doneToday(t));
+const hideNow=t=>!showDone&&(projOnly?(!!t.done&&!(t.at&&t.at>=weekDays(0)[0])):(isProj(t)?!!t.done:doneToday(t)));
 /* A system is just a board with a flag, so every task feature works inside it. */
 const IBX='inbox';
 const UNSEC='unsec';
@@ -3935,7 +3949,7 @@ const CX_C=[
  ['Unsaid listening: in one conversation, listen for what is not being said.','شنیدن ناگفته: در یک گفت‌وگو به آنچه گفته نمی‌شود گوش بده.','What did I sense beneath the words?','زیر کلمات چه چیزی حس کردم؟',[6,7]],
  ['Close well: end three conversations by asking “What are you taking from this?”','پایان خوب: سه گفت‌وگو را با این سؤال تمام کن: «از این گفت‌وگو چه با خودت می‌بری؟»','What did people take away, in their own words?','آدم‌ها با کلمات خودشان چه با خود بردند؟',[8,3]]];
 /* the evening question bank: Amir's questions [en, fa, category] */
-const CX_CATS=[['Inquiry','پرسشگری'],['Inner dialogue','گفت‌وگوی درونی'],['Self','خود'],['Listening','گوش دادن'],['Patterns','الگوها'],
+const CX_CATS=[['Leadership','رهبری'],['Inquiry','پرسشگری'],['Inner dialogue','گفت‌وگوی درونی'],['Self','خود'],['Listening','گوش دادن'],['Patterns','الگوها'],
   ['Learning','یادگیری'],['Growth','رشد'],['Compassion','شفقت'],['Presence','حضور'],['My own','سؤال‌های خودم']];
 const CX_Q=[
  ['How many times today did I look at myself with a questioning mind?','امروز چند بار با ذهن پرسشگر به خودم نگاه کردم؟','Inquiry'],
@@ -3977,8 +3991,25 @@ const CX_Q=[
  ['What did I understand today that I could not see before?','امروز چه چیزی را درک کردم که قبلاً نمی‌دیدم؟','Learning']];
 /* ── state ── */
 let CXD=null,CXT='today',CXH=null,CXW={f:null,n:null},CXPQ='';
+/* question sets added later reach banks that already exist, once each */
+const CX_SEEDS=[['lead',[
+ ['How far have I buried myself in work?','خود را تا چه حد در کار غرق کرده‌ام؟'],
+ ['Am I keeping the empty space I need to think, connect the dots and attend to my main goal?','آیا حواسم به فضای خالی‌ای که برای فکر کردن، اتصال نقاط و پرداختن به هدف اصلی‌ام نیاز دارم، هست؟'],
+ ['What state is my mind in? Am I acting by my own choice and looking for a source of inspiration for my work?','ذهنم در چه وضعیتی است؟ آیا به میل خودم عمل می‌کنم و دنبال منبع الهامی برای کارم هستم؟'],
+ ['Have I made time and space for reading, reflection, journaling and the other quiet essentials?','وقت و فضایی را برای مطالعه، تفکر، روزانه‌نویسی و دیگر اصول مؤثر و الزامی نادیدنی اختصاص داده‌ام؟'],
+ ['When my head gets busy, are these the first hours I cross off my calendar?','وقتی سرم شلوغ می‌شود، آیا اول از همه این وقت‌ها را از تقویمم خط می‌زنم؟'],
+ ['And the flame of my motivation? Am I still connected to my creative passion?','شعلهٔ انگیزه‌ام چه؟ هنوز هم با شوروشتیاق سازندهٔ خود پیوند دارم؟'],
+ ['Am I following my principles effectively?','آیا به شکلی مؤثر اصولم را دنبال می‌کنم؟'],
+ ['How can I make room in my life for the deep work only I can do?','چطور در زندگی‌ام فضایی را به کار عمیقی اختصاص دهم که تنها خودم از پسش برمی‌آیم؟'],
+ ['This week, how can I strengthen my mind and sharpen my intuition?','این هفته چطور ذهنم را قوی کنم و درک شهودی‌ام را تقویت کنم؟'],
+ ['This week, how can I reconnect with the deep why of my work, or my creative passion?','این هفته چطور با آن چرایی عمیق کارم یا شوروشتیاق سازنده‌ام پیوند برقرار کنم؟'],
+ ['How can I be a healthy example today for the people I work with?','امروز چطور می‌توانم الگویی سالم برای کسانی باشم که با آن‌ها کار می‌کنم؟']]]];
 function CX(){const c=S.cx=S.cx||{};c.days=c.days||{};
-  if(!c.bank)c.bank=CX_Q.map(([en,fa,cat],i)=>({id:'q'+(i+1),en,fa,cat}));return c}
+  if(!c.bank)c.bank=CX_Q.map(([en,fa,cat],i)=>({id:'q'+(i+1),en,fa,cat}));
+  c.seeded=c.seeded||[];
+  CX_SEEDS.forEach(([key,items])=>{if(c.seeded.includes(key))return;c.seeded.push(key);
+    items.forEach(([en,fa],i)=>c.bank.push({id:key+(i+1),en,fa,cat:'Leadership',src:'book'}))});
+  return c}
 const cxGet=ds=>CX().days[ds]||{};
 const cxW=ds=>{const c=CX();return c.days[ds]=c.days[ds]||{}};
 const cxQ=id=>CX().bank.find(q=>q.id===id);
@@ -4200,7 +4231,8 @@ function cxCard(){const ds=cxD(),d=cxGet(ds),half=CXH||(new Date().getHours()<15
   const DE=isT?'today':'that day',DF=isT?'امروز':'آن روز';
   let h='<div class="cohead"><div><div class="codate'+(isT?' now':'')+'">'+rel[0]+' \u00b7 '+rel[1]+'</div>'+
       '<h2>'+cxLong(ds)+'</h2><div class="cxfad" dir="rtl">'+cxFaDate(ds)+'</div></div>'+
-    '<div class="conav"><button onclick="cxGo(cxAdd(cxD(),-1))">&#8249;</button>'+(isT?'':'<button onclick="cxGo(TODAY)">&#8634; Today \u00b7 امروز</button>')+'<button onclick="cxGo(cxAdd(cxD(),1))">&#8250;</button></div></div>'+
+    '<div class="conav"><button onclick="cxGo(cxAdd(cxD(),-1))">&#8249;</button>'+(isT?'':'<button onclick="cxGo(TODAY)">&#8634; Today \u00b7 امروز</button>')+'<button onclick="cxGo(cxAdd(cxD(),1))">&#8250;</button>'+
+      '<button class="wpbtn" onclick="wpOpen()" title="Make a wallpaper of this day">&#128444; Wallpaper \u00b7 والپیپر</button></div></div>'+
     '<div class="cohalf"><button class="'+(half==='am'?'on':'')+'" onclick="cxHalf(\'am\')">&#9728; Morning \u00b7 صبح'+(d.am?' <i>&#10003;</i>':'')+'</button>'+
       '<button class="'+(half==='pm'?'on':'')+'" onclick="cxHalf(\'pm\')">&#9790; Evening \u00b7 شب'+(d.pm?' <i>&#10003;</i>':'')+'</button></div>';
   if(half==='am'){const sug=cxSuggest(ds),picked=d.pick&&!sug.includes(d.pick)?[d.pick].concat(sug):sug;
@@ -4212,6 +4244,7 @@ function cxCard(){const ds=cxD(),d=cxGet(ds),half=CXH||(new Date().getHours()<15
         (d.pick?cxIN('plan',d.plan,'When and where will I do it? \u00b7 کی و کجا انجامش می‌دهم؟'):'')+'</div>'+
       '<div class="copart">'+cxH3(isT?'Competency of the day':'Competency of that day','صلاحیت '+DF)+cxCompCard(ds,false)+
         cxIN('cint',d.cint,'How will I live it '+DE+', with myself and others? \u00b7 '+DF+' چطور با خودم و دیگران زندگی‌اش می‌کنم؟')+'</div>'+
+      '<button class="cobtn wpbtn2" onclick="wpOpen()">&#128444; Wallpaper of this day \u00b7 والپیپر این روز</button>'+
       '<button class="codone'+(d.am?' on':'')+'" onclick="cxTick(\'am\')">'+(d.am?'&#10003; Morning held \u00b7 صبح بسته شد':'&#9728; Close the morning \u00b7 بستن صبح')+'</button>'}
   else{const pr=cxPrac(d.pick),e30=cxEve30(ds,d.pick),sel=cxSel(ds);
     h+=(d.word||(d.feel||[]).length?'<div class="coquote"><small>'+(isT?'This morning \u00b7 امروز صبح':'That morning \u00b7 صبح آن روز')+'</small><div>'+(d.word?'<b dir="auto">'+esc(d.word)+'</b> ':'')+
@@ -4267,6 +4300,8 @@ function cxBank(){const b=CX().bank,cnt={};
     '<div class="coadd"><input class="coin" id="cxbNew" dir="auto" placeholder="A new question \u00b7 سؤال تازه" onkeydown="if(event.key===\'Enter\')cxAddQ(false)">'+
     '<select class="coin cosel" id="cxbCat">'+CX_CATS.map(([c,f])=>'<option value="'+c+'"'+(c==='My own'?' selected':'')+'>'+c+' \u00b7 '+f+'</option>').join('')+'</select>'+
     '<button class="cobtn" onclick="cxAddQ(false)">Add</button></div>'+
+    '<div class="corow cxbulkrow"><button class="cobtn" onclick="cxBulk(\'\')">&#9776; Paste many \u00b7 چسباندن چند سؤال</button>'+
+      '<label class="cobtn">&#128247; From a photo \u00b7 از روی عکس<input type="file" accept="image/*" hidden onchange="cxOcr(this)"></label></div>'+
     CX_CATS.map(([cat,cfa])=>{const qs=b.filter(q=>q.cat===cat).sort((x,y)=>(y.fav?1:0)-(x.fav?1:0));
       return qs.length?'<div class="cogh"><span>'+cat+'</span><span class="fa">'+cfa+'</span></div>'+qs.map(q=>'<div class="cobq">'+
         '<button class="costar'+(q.fav?' on':'')+'" onclick="cxFav(\''+q.id+'\')">'+(q.fav?'&#9733;':'&#9734;')+'</button>'+
@@ -4293,6 +4328,133 @@ function renderCoach(){const box=document.getElementById('coachBox');if(!box)ret
   if(ck){const el=box.querySelector('[data-ck="'+ck+'"]');if(el){el.focus();try{sel&&el.setSelectionRange(sel[0],sel[1])}catch(e){}}}}
 function coFit(el){el.style.height='auto';el.style.height=Math.max(el.scrollHeight+2,el.classList.contains('sm')?58:84)+'px'}
 document.addEventListener('input',e=>{if(e.target.classList&&e.target.classList.contains('cota'))coFit(e.target)});
+
+/* ── Wallpaper: the day's coaching printed on a photo of your own ──
+   The photo stays on this device only (its own storage key, not synced). */
+const WPKEY='dash:wpimg',WPSZ={iphone:[1290,2796],ipad:[2048,2732]};
+let WPDEV='iphone',WPIMG=null,WPURL=null;
+function wpLoadImg(){if(WPIMG)return Promise.resolve(WPIMG);let src=null;try{src=localStorage.getItem(WPKEY)}catch(e){}
+  if(!src)return Promise.resolve(null);
+  return new Promise(r=>{const i=new Image();i.onload=()=>{WPIMG=i;r(i)};i.onerror=()=>r(null);i.src=src})}
+function wpPick(inp){const f=inp.files&&inp.files[0];if(!f)return;const rd=new FileReader();
+  rd.onload=()=>{const i=new Image();i.onload=()=>{
+    /* keep a copy no larger than an iPad screen, so it fits in browser storage */
+    const k=Math.min(1,2732/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);
+    c.getContext('2d').drawImage(i,0,0,c.width,c.height);let url=c.toDataURL('image/jpeg',.86);
+    try{localStorage.setItem(WPKEY,url)}catch(e){try{url=c.toDataURL('image/jpeg',.7);localStorage.setItem(WPKEY,url)}catch(e2){toastMsg('Photo is used now but too large to keep for next time')}}
+    const j=new Image();j.onload=()=>{WPIMG=j;wpDraw()};j.src=url};i.src=rd.result};rd.readAsDataURL(f)}
+function wpForget(){try{localStorage.removeItem(WPKEY)}catch(e){}WPIMG=null;wpDraw()}
+function wpOpen(){modal.classList.add('cowide');veil.classList.add('on');
+  modal.innerHTML='<h3>Wallpaper · والپیپر</h3>'+
+    '<p class="askmsg">Today’s coaching on a photo of yours. · <span dir="rtl">تمرین امروز روی عکس خودت.</span></p>'+
+    '<div class="wprow"><div class="seg wpseg"><button id="wpI" onclick="WPDEV=\'iphone\';wpDraw()">iPhone</button><button id="wpP" onclick="WPDEV=\'ipad\';wpDraw()">iPad</button></div>'+
+      '<label class="cobtn wpup">&#128247; Choose photo · انتخاب عکس<input type="file" accept="image/*" onchange="wpPick(this)" hidden></label>'+
+      '<button class="cobtn" id="wpRm" onclick="wpForget()" title="Use the plain background">&#10005;</button></div>'+
+    '<div class="wpbox"><img id="wpPrev" alt="Wallpaper preview"><div class="wpwait" id="wpWait">…</div></div>'+
+    '<p class="cohint" id="wpHint">On iPhone or iPad: tap Save, then “Save Image”. Or press and hold the picture. · <span dir="rtl">روی «ذخیره» بزن و «Save Image» را انتخاب کن، یا عکس را نگه دار.</span></p>'+
+    '<div class="mact"><button onclick="closeModal()">Close</button><button class="save" onclick="wpSave()">&#8681; Save · ذخیره</button></div>';
+  wpDraw()}
+/* text helpers: one direction per call, wrapped to a width */
+function wpWrap(ctx,txt,w){const out=[];(txt||'').split('\n').forEach(par=>{let line='';
+  par.split(/\s+/).filter(Boolean).forEach(word=>{const t=line?line+' '+word:word;
+    if(ctx.measureText(t).width>w&&line){out.push(line);line=word}else line=t});if(line)out.push(line)});return out}
+function wpText(ctx,txt,o){/* o: {x,w,y,size,font,weight,style,rtl,color,lh,align,measure} → new y */
+  ctx.font=(o.style||'')+' '+(o.weight||400)+' '+o.size+'px '+o.font;ctx.direction=o.rtl?'rtl':'ltr';
+  const lines=wpWrap(ctx,txt,o.w),lh=o.size*(o.lh||1.3);
+  if(!o.measure){ctx.fillStyle=o.color||'#fff';ctx.textAlign=o.align||(o.rtl?'right':'left');ctx.textBaseline='alphabetic';
+    const x=ctx.textAlign==='center'?o.x+o.w/2:ctx.textAlign==='right'?o.x+o.w:o.x;
+    lines.forEach((l,i)=>ctx.fillText(l,x,o.y+o.size+i*lh))}
+  return o.y+lines.length*lh}
+function wpRound(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function wpContent(){const ds=cxD(),d=cxGet(ds),P=cxDay(ds),C=CX_COMP[P.c],pr=cxPrac(d.pick);
+  return {ds,word:d.word||'',cint:d.cint||'',c:P.c,C,subs:P.s.map(n=>C.s[n-1]),pr}}
+function wpLayout(ctx,W,H,s,draw){const K=wpContent(),M=Math.round(W*.075),x=M+W*.035,w=W-2*M-W*.07,EN='Inter, sans-serif',SER='"Instrument Serif", Georgia, serif',FA='Vazirmatn, sans-serif';
+  const top=Math.round(H*(WPDEV==='iphone'?.39:.31));let y=top+W*.05;const m=!draw,u=W/1290*s;
+  const T=(t,o)=>{y=wpText(ctx,t,Object.assign({x,w,y,measure:m},o))};const gap=g=>{y+=g*u};
+  const label=(en,fa)=>{if(draw){ctx.font='600 '+(23*u)+'px '+EN;ctx.fillStyle='rgba(255,255,255,.62)';ctx.direction='ltr';ctx.textAlign='left';ctx.textBaseline='alphabetic';
+      ctx.fillText(en.toUpperCase().split('').join(String.fromCharCode(8202)),x,y+23*u);ctx.font='500 '+(26*u)+'px '+FA;ctx.direction='rtl';ctx.textAlign='right';ctx.fillText(fa,x+w,y+24*u)}
+    y+=40*u};
+  const rule=()=>{gap(26);if(draw){ctx.fillStyle='rgba(255,255,255,.22)';ctx.fillRect(x,y,w,Math.max(1,2*u))}gap(30)};
+  /* date */
+  if(draw){ctx.font='500 '+(26*u)+'px '+EN;ctx.fillStyle='rgba(255,255,255,.75)';ctx.direction='ltr';ctx.textAlign='left';
+    ctx.fillText(new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long'}).format(new Date(K.ds+'T12:00:00')),x,y+26*u);
+    ctx.font='500 '+(28*u)+'px '+FA;ctx.direction='rtl';ctx.textAlign='right';ctx.fillText(cxFaDate(K.ds),x+w,y+27*u)}
+  gap(52);
+  if(K.word){label('Word of the day','کلمهٔ امروز');
+    T(K.word,{size:96*u,font:/[؀-ۿ]/.test(K.word)?FA:SER,style:/[؀-ۿ]/.test(K.word)?'':'italic',weight:/[؀-ۿ]/.test(K.word)?600:400,align:'center',rtl:/[؀-ۿ]/.test(K.word),lh:1.15})}
+  if(K.cint){gap(10);T(K.cint,{size:34*u,font:/[؀-ۿ]/.test(K.cint)?FA:SER,style:/[؀-ۿ]/.test(K.cint)?'':'italic',align:'center',rtl:/[؀-ۿ]/.test(K.cint),color:'rgba(255,255,255,.88)',lh:1.45})}
+  if(K.word||K.cint)rule();
+  label('Competency '+K.c,'صلاحیت '+String(K.c).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]));
+  T(K.C.en,{size:46*u,font:SER,lh:1.15});gap(4);T(K.C.fa,{size:38*u,font:FA,weight:700,rtl:true,lh:1.5});gap(14);
+  K.subs.forEach(([en,fa])=>{const y0=y;
+    if(draw){ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.arc(x+7*u,y+20*u,5*u,0,Math.PI*2);ctx.fill()}
+    y=wpText(ctx,en,{x:x+26*u,w:w-26*u,y,size:29*u,font:EN,lh:1.35,color:'rgba(255,255,255,.95)',measure:m});gap(4);
+    y=wpText(ctx,fa,{x,w:w-26*u,y,size:29*u,font:FA,rtl:true,lh:1.7,color:'rgba(255,255,255,.85)',measure:m});gap(16)});
+  if(K.pr){rule();label('Practice','تمرین امروز');T(K.pr.en,{size:36*u,font:SER,lh:1.3});gap(8);T(K.pr.fa,{size:32*u,font:FA,weight:500,rtl:true,lh:1.7})}
+  return {top,bottom:y+W*.05,M}}
+async function wpRender(){const [W,H]=WPSZ[WPDEV],c=document.createElement('canvas');c.width=W;c.height=H;const ctx=c.getContext('2d');
+  try{await Promise.all(['400 40px Inter','600 40px Inter','italic 400 40px "Instrument Serif"','400 40px "Instrument Serif"','500 40px Vazirmatn','700 40px Vazirmatn'].map(f=>document.fonts.load(f)))}catch(e){}
+  const img=await wpLoadImg();
+  if(img){const k=Math.max(W/img.width,H/img.height),iw=img.width*k,ih=img.height*k;ctx.drawImage(img,(W-iw)/2,(H-ih)/2,iw,ih)}
+  else{const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#2b3a4a');g.addColorStop(.55,'#4a3f5c');g.addColorStop(1,'#a9812f');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+  /* fit the text to the space below the lock-screen clock */
+  let s=1,L;for(let i=0;i<14;i++){L=wpLayout(ctx,W,H,s,false);if(L.bottom<=H*.965)break;s*=.93}
+  const g=ctx.createLinearGradient(0,L.top-H*.12,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.25,'rgba(0,0,0,.35)');g.addColorStop(1,'rgba(0,0,0,.72)');
+  ctx.fillStyle=g;ctx.fillRect(0,L.top-H*.12,W,H);
+  wpRound(ctx,L.M,L.top,W-2*L.M,L.bottom-L.top,W*.045);ctx.fillStyle='rgba(12,14,20,.42)';ctx.fill();ctx.strokeStyle='rgba(255,255,255,.16)';ctx.lineWidth=Math.max(1,W/700);ctx.stroke();
+  ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=W/260;wpLayout(ctx,W,H,s,true);ctx.shadowBlur=0;
+  return c}
+async function wpDraw(){const pv=document.getElementById('wpPrev');if(!pv)return;
+  const a=document.getElementById('wpI'),b=document.getElementById('wpP');if(a){a.classList.toggle('on',WPDEV==='iphone');b.classList.toggle('on',WPDEV==='ipad')}
+  const w=document.getElementById('wpWait');if(w)w.style.display='grid';
+  const c=await wpRender();const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));
+  if(WPURL)URL.revokeObjectURL(WPURL);WPURL=URL.createObjectURL(blob);pv.src=WPURL;pv.dataset.dev=WPDEV;if(w)w.style.display='none';
+  const rm=document.getElementById('wpRm');if(rm)rm.style.display=WPIMG?'':'none'}
+async function wpSave(){const c=await wpRender(),blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.92)),name='coaching-'+cxD()+'-'+WPDEV+'.jpg';
+  try{const f=new File([blob],name,{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+
+/* ── adding many questions at once: pasted text or a photo of a book page ── */
+function cxSplitQs(txt){
+  const raw=(txt||'').replace(/\r/g,'').split('\n').map(l=>l.replace(/^\s*([0-9۰-۹٠-٩]+[\.\)\-–:]|[•\-\*–·●▪])\s*/,'').trim()).filter(Boolean);
+  const out=[];let cur='';
+  raw.forEach(l=>{cur=cur?cur+' '+l:l;if(/[?؟.!:]\s*$/.test(l)){out.push(cur);cur=''}});if(cur)out.push(cur);
+  const qs=out.filter(l=>/[?؟]\s*$/.test(l));return (qs.length?qs:out).map(l=>l.replace(/\s+/g,' ').trim()).filter(l=>l.length>3)}
+function cxBulk(txt,note){modal.classList.add('cowide');veil.classList.add('on');
+  const qs=cxSplitQs(txt||'');
+  modal.innerHTML='<h3>Add many questions · افزودن چند سؤال</h3>'+
+    '<p class="askmsg">'+(note||'One question per line. Fix anything that needs it before adding.')+' · <span dir="rtl">هر سؤال یک خط. قبل از افزودن هر جا لازم است اصلاح کن.</span></p>'+
+    '<textarea class="cota" id="cxBulkT" dir="auto" style="min-height:220px" placeholder="Paste or type questions here · سؤال‌ها را اینجا بچسبان">'+esc(qs.join('\n'))+'</textarea>'+
+    '<div class="corow" style="margin-top:8px"><span class="colab">Category · دسته</span><select class="coin cosel" id="cxBulkC">'+
+      CX_CATS.map(([c,f])=>'<option value="'+c+'"'+(c==='My own'?' selected':'')+'>'+c+' · '+f+'</option>').join('')+'</select>'+
+      '<span class="cohint" id="cxBulkN"></span></div>'+
+    '<div class="mact"><button onclick="closeModal()">Cancel</button><button class="save" onclick="cxBulkAdd()">Add to the bank · افزودن به بانک</button></div>';
+  const t=document.getElementById('cxBulkT'),n=document.getElementById('cxBulkN'),cnt=()=>{n.textContent=t.value.split('\n').filter(l=>l.trim()).length+' questions'};
+  t.addEventListener('input',cnt);cnt()}
+function cxBulkAdd(){const t=document.getElementById('cxBulkT'),cat=(document.getElementById('cxBulkC')||{}).value||'My own';if(!t)return;
+  const have=new Set(CX().bank.map(q=>(q.en||q.fa).trim()));
+  const lines=t.value.split('\n').map(l=>l.trim()).filter(l=>l&&!have.has(l));if(!lines.length){closeModal();return}
+  mark('add questions');lines.forEach(l=>{const fa=/[؀-ۿ]/.test(l);CX().bank.push({id:uid('q'),en:fa?'':l,fa:fa?l:'',cat,own:true})});
+  save();closeModal();paint();toastMsg(lines.length+' questions added · '+lines.length+' سؤال اضافه شد')}
+/* reading a photo needs the free Tesseract OCR engine, fetched the first time */
+let CXOCR=null;
+function cxOcrLib(){if(window.Tesseract)return Promise.resolve(window.Tesseract);if(CXOCR)return CXOCR;
+  CXOCR=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+    s.onload=()=>res(window.Tesseract);s.onerror=()=>{CXOCR=null;rej(new Error('offline'))};document.head.appendChild(s)});return CXOCR}
+async function cxOcr(inp){const f=inp.files&&inp.files[0];if(!f)return;inp.value='';
+  modal.classList.add('cowide');veil.classList.add('on');
+  modal.innerHTML='<h3>Reading the photo · خواندن عکس</h3><p class="askmsg" id="cxOcrS">Getting the text reader ready… · <span dir="rtl">آماده‌سازی…</span></p>'+
+    '<div class="cotrack" style="height:6px"><div id="cxOcrB" style="width:4%;height:100%;background:var(--teal);border-radius:6px"></div></div>'+
+    '<div class="mact"><button onclick="closeModal()">Cancel</button></div>';
+  const st=m=>{const e=document.getElementById('cxOcrS');if(e)e.innerHTML=m},bar=p=>{const e=document.getElementById('cxOcrB');if(e)e.style.width=Math.max(4,Math.round(p*100))+'%'};
+  try{const T=await cxOcrLib();
+    const r=await T.recognize(f,'eng+fas',{logger:m=>{if(m.status==='recognizing text'){st('Reading the text… · <span dir="rtl">در حال خواندن متن…</span>');bar(m.progress)}
+      else if(/loading/.test(m.status||''))st('Downloading the language files (once)… · <span dir="rtl">دریافت فایل‌های زبان (فقط بار اول)…</span>')}});
+    if(!veil.classList.contains('on'))return;
+    const txt=(r&&r.data&&r.data.text)||'';
+    if(!txt.trim()){st('No text was found in this photo. · <span dir="rtl">متنی در این عکس پیدا نشد.</span>');return}
+    cxBulk(txt,'Read from your photo. Machine reading makes mistakes, especially in Persian, so check each line.')}
+  catch(e){st('The text reader could not load. Check the internet connection and try again. · <span dir="rtl">ابزار خواندن متن بارگذاری نشد؛ اینترنت را بررسی کن و دوباره امتحان کن.</span>')}}
 
 /* ── Habit actions ── */
 function hit(id,ds){if(ds>TODAY)return;const h=S.habits.find(x=>x.id===id);if(!sched(h,ds))return;mark('check-in');pulse={i:id,d:ds};
