@@ -1655,7 +1655,7 @@ const rb=r=>{const m=rOf(r);return m?'<span class="rbadge r'+m.r+
 function setR(id,r){const t=S.tasks.find(x=>x.id===id);if(!t)return;
   mark('priority');t.r=(t.r===r?0:r);save();paint();hideMenu()}
 let KEY='dashboard-private-v1';
-const BUILD='2026-12-04 · b129';
+const BUILD='2026-12-06 · b130';
 const COARSE=(()=>{try{return window.matchMedia&&matchMedia('(pointer:coarse)').matches}catch(e){return false}})();
 const DRAGGABLE=COARSE?'false':'true';
 let S=null,UNDO=[],weekOff=0,showArch=false,calMonth=null,calView='month',tView='list',showDone=false,selH=null,tQ='',favOnly=false;
@@ -4219,7 +4219,7 @@ function cxCompCard(ds,eve){const P=cxDay(ds),C=CX_COMP[P.c],d=cxGet(ds);
     bi(esc(C.en),esc(C.fa),'cxct')+(P.int?bi('Integration day: revisit the competency that needs you most this month.','روز یکپارچه‌سازی: صلاحیتی را که این ماه بیشترین نیاز را دارد مرور کن.','cohint'):'')+
     bi(esc(C.den),esc(C.dfa),'cxdef')+
     '<div class="cxsubs">'+P.s.map(n=>'<div class="cxsub'+(eve&&(d.subs||{})[n]?' on':'')+'">'+
-      (eve?'<button class="hit" onclick="cxSub('+n+')" title="Practised \u00b7 تمرین شد">'+chk(!!(d.subs||{})[n])+'</button>':'<span class="cxsn">'+P.c+'.'+n+'</span>')+
+      (eve?'<button class="hit" onclick="cxSub('+n+')" title="Practised \u00b7 تمرین شد">'+chk(!!(d.subs||{})[n])+'</button>':'')+'<span class="cxsn">'+P.c+'.'+n+'</span>'+
       bi(esc(C.s[n-1][0]),esc(C.s[n-1][1]))+'</div>').join('')+'</div></div>'}
 function cxPracCard(id,picked){const p=cxPrac(id);if(!p)return '';
   return '<button class="cxprac'+(picked?' on':'')+'" onclick="cxPickP(\''+id+'\')"><span class="cxtag">'+p.tag[0]+' \u00b7 <span class="fa">'+p.tag[1]+'</span></span>'+
@@ -4367,7 +4367,7 @@ function wpText(ctx,txt,o){/* o: {x,w,y,size,font,weight,style,rtl,color,lh,alig
   return o.y+lines.length*lh}
 function wpRound(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 function wpContent(){const ds=cxD(),d=cxGet(ds),P=cxDay(ds),C=CX_COMP[P.c],pr=cxPrac(d.pick);
-  return {ds,word:d.word||'',cint:d.cint||'',c:P.c,C,subs:P.s.map(n=>C.s[n-1]),pr}}
+  return {ds,word:d.word||'',cint:d.cint||'',c:P.c,C,subs:P.s.map(n=>C.s[n-1].concat([P.c+'.'+n])),pr}}
 function wpLayout(ctx,W,H,s,draw){const K=wpContent(),M=Math.round(W*.075),x=M+W*.035,w=W-2*M-W*.07,EN='Inter, sans-serif',SER='"Instrument Serif", Georgia, serif',FA='Vazirmatn, sans-serif';
   const top=Math.round(H*(WPDEV==='iphone'?.39:.31));let y=top+W*.05;const m=!draw,u=W/1290*s;
   const T=(t,o)=>{y=wpText(ctx,t,Object.assign({x,w,y,measure:m},o))};const gap=g=>{y+=g*u};
@@ -4386,10 +4386,11 @@ function wpLayout(ctx,W,H,s,draw){const K=wpContent(),M=Math.round(W*.075),x=M+W
   if(K.word||K.cint)rule();
   label('Competency '+K.c,'صلاحیت '+String(K.c).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]));
   T(K.C.en,{size:46*u,font:SER,lh:1.15});gap(4);T(K.C.fa,{size:38*u,font:FA,weight:700,rtl:true,lh:1.5});gap(14);
-  K.subs.forEach(([en,fa])=>{const y0=y;
-    if(draw){ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.arc(x+7*u,y+20*u,5*u,0,Math.PI*2);ctx.fill()}
-    y=wpText(ctx,en,{x:x+26*u,w:w-26*u,y,size:29*u,font:EN,lh:1.35,color:'rgba(255,255,255,.95)',measure:m});gap(4);
-    y=wpText(ctx,fa,{x,w:w-26*u,y,size:29*u,font:FA,rtl:true,lh:1.7,color:'rgba(255,255,255,.85)',measure:m});gap(16)});
+  K.subs.forEach(([en,fa,no])=>{const bw=78*u,bh=40*u;
+    if(draw){ctx.fillStyle='rgba(255,255,255,.18)';wpRound(ctx,x,y+2*u,bw,bh,bh/2);ctx.fill();
+      ctx.font='700 '+(23*u)+'px '+EN;ctx.fillStyle='#fff';ctx.direction='ltr';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(no,x+bw/2,y+2*u+bh/2);ctx.textBaseline='alphabetic'}
+    y=wpText(ctx,en,{x:x+bw+16*u,w:w-bw-16*u,y,size:29*u,font:EN,lh:1.35,color:'rgba(255,255,255,.95)',measure:m});gap(4);
+    y=wpText(ctx,fa,{x,w:w-bw-16*u,y,size:29*u,font:FA,rtl:true,lh:1.7,color:'rgba(255,255,255,.85)',measure:m});gap(16)});
   if(K.pr){rule();label('Practice','تمرین امروز');T(K.pr.en,{size:36*u,font:SER,lh:1.3});gap(8);T(K.pr.fa,{size:32*u,font:FA,weight:500,rtl:true,lh:1.7})}
   return {top,bottom:y+W*.05,M}}
 async function wpRender(){const [W,H]=WPSZ[WPDEV],c=document.createElement('canvas');c.width=W;c.height=H;const ctx=c.getContext('2d');
